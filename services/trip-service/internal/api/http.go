@@ -9,11 +9,13 @@ import (
 
 	"github.com/canonflow/ride-sharing/services/trip-service/internal/domain"
 	"github.com/canonflow/ride-sharing/services/trip-service/internal/domain/dto"
-	"github.com/canonflow/ride-sharing/services/trip-service/internal/infrastructure/repository"
-	"github.com/canonflow/ride-sharing/services/trip-service/internal/service"
 )
 
-func HandleTripPreview(w http.ResponseWriter, r *http.Request) {
+type HttpHandler struct {
+	Service domain.ITripSerivice
+}
+
+func (s *HttpHandler) HandleTripPreview(w http.ResponseWriter, r *http.Request) {
 	log.Println("Handle Trip Preview")
 	var reqBody dto.PreviewTrip
 
@@ -23,13 +25,8 @@ func HandleTripPreview(w http.ResponseWriter, r *http.Request) {
 	defer r.Body.Close()
 
 	ctx := context.Background()
-	inMemoryRepo := repository.NewInMemoryRepository()
-	svc := service.NewTripService(inMemoryRepo)
 
-	fare := &domain.RideFareModel{
-		UserID: reqBody.UserID,
-	}
-	t, err := svc.CreateTrip(ctx, fare)
+	t, err := s.Service.GetRoute(ctx, &reqBody.Pickup, &reqBody.Destination)
 	if err != nil {
 		http.Error(w, fmt.Sprintf("Create Service: %v", err.Error()), http.StatusBadRequest)
 	}
