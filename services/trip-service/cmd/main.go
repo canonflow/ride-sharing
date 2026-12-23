@@ -1,32 +1,27 @@
 package main
 
 import (
-	"context"
 	"log"
-	"time"
+	"net/http"
 
-	"github.com/canonflow/ride-sharing/services/trip-service/internal/domain"
-	"github.com/canonflow/ride-sharing/services/trip-service/internal/infrastructure/repository"
-	"github.com/canonflow/ride-sharing/services/trip-service/internal/service"
+	"github.com/canonflow/ride-sharing/services/trip-service/internal/api"
+	"github.com/canonflow/ride-sharing/shared/env"
 )
 
+var httpAddr = env.GetString("HTTP_ADDR", ":8083")
+
 func main() {
-	ctx := context.Background()
-	inMemoryRepo := repository.NewInMemoryRepository()
-	svc := service.NewTripService(inMemoryRepo)
+	log.Println("Starting Trip Service")
 
-	fare := &domain.RideFareModel{
-		UserID: "42",
-	}
-	t, err := svc.CreateTrip(ctx, fare)
-	if err != nil {
-		log.Println(err)
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /preview", api.HandleTripPreview)
+
+	server := &http.Server{
+		Addr:    httpAddr,
+		Handler: mux,
 	}
 
-	log.Println(t)
-
-	// Keep the program runnin for now
-	for {
-		time.Sleep(time.Second)
+	if err := server.ListenAndServe(); err != nil {
+		log.Printf("HTTP Server Error: %v", err)
 	}
 }
