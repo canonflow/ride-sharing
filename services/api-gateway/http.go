@@ -13,6 +13,7 @@ import (
 )
 
 func handleTripPreview(w http.ResponseWriter, r *http.Request) {
+	time.Sleep(time.Second * 9)
 	var reqBody previewTrip
 
 	if err := json.NewDecoder(r.Body).Decode(&reqBody); err != nil {
