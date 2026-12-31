@@ -4,11 +4,11 @@ import (
 	"context"
 
 	"github.com/canonflow/ride-sharing/shared/types"
-	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
 type TripModel struct {
-	ID       primitive.ObjectID
+	ID       bson.ObjectID
 	UserID   string
 	Status   string
 	RideFare *RideFareModel

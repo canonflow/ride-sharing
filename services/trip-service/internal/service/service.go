@@ -9,7 +9,7 @@ import (
 
 	"github.com/canonflow/ride-sharing/services/trip-service/internal/domain"
 	"github.com/canonflow/ride-sharing/shared/types"
-	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
 type TripService struct {
@@ -24,7 +24,7 @@ func NewTripService(tripRepo domain.ITripRepository) domain.ITripSerivice {
 
 func (s *TripService) CreateTrip(ctx context.Context, fare *domain.RideFareModel) (*domain.TripModel, error) {
 	t := &domain.TripModel{
-		ID:       primitive.NewObjectID(),
+		ID:       bson.NewObjectID(),
 		UserID:   fare.UserID,
 		Status:   "pending",
 		RideFare: fare,
